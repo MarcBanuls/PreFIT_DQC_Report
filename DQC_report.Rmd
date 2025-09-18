@@ -1,0 +1,127 @@
+---
+title: "Prefit_DQC_Report"
+date: '`r format(Sys.Date(), "%d-%m-%Y")`'
+author: "Marc_Banuls"
+output: 
+  flexdashboard::flex_dashboard:
+    theme: lumen
+    css: css/ISGlobal.css
+    logo: css/logo-isglobal-ca.png
+    favicon: css/favicon.ico
+    orientation: rows
+    storyboard: true
+    navbar:
+      - { title: "UBIOES-DM", href: "https://ginys.cerca.cat/en/facility/ubioes-dm-unitat-de-bioestadistica-i-gestio-de-dades/", align: right }
+---
+```{r setup, include=FALSE}
+Sys.setlocale("LC_TIME", "Spanish")
+
+#### 0.1 Packages and setting ####
+if (!require('flexdashboard')) install.packages('flexdashboard'); require('flexdashboard')
+if (!require('kableExtra')) install.packages('kableExtra'); require('kableExtra')
+if (!require('DT')) install.packages('DT'); require('DT')
+
+#data
+# if (!require('ox') | !require('devtools')){
+#   install.packages('devtools'); require(devtools); install_github("acobos/ox"); 
+# }; require('ox')
+# if (!require('XML')) install.packages('XML'); require('XML')
+# taula
+if (!require('dplyr')) install.packages('dplyr'); require('dplyr')
+if (!require('tidyr')) install.packages('dplyr'); require('tidyr')
+if (!require('lubridate')) install.packages('lubridate'); require('lubridate')#dates
+
+#graphic
+#if (!require('summarytools')) install.packages('summarytools'); require('summarytools')
+
+if (!require('gtsummary')) install.packages('gtsummary'); require('gtsummary') 
+if (!require('tidyverse')) install.packages('tidyverse'); require('tidyverse') 
+#if (!require('plotly')) install.packages('plotly'); require('plotly')
+if (!require('gridExtra')) install.packages('gridExtra'); require('gridExtra')
+if (!require('sjlabelled')) install.packages('sjlabelled'); require('sjlabelled')
+if (!require('kableExtra')) install.packages('kableExtra'); require('kableExtra')
+#### 0.2 User-written functions ####
+source("scripts/isg_fun/output/fun_DataTable_format.R")
+#source("isg_fun/fun_data_structure.R")
+
+#### 0.3 report variables ####
+#Script version
+rep_version<-"1.4"
+# "v1.4" [SMB] Added data from Greece REDCap project (PID=437). Format of lists
+# "v1.3.1" [SMB] Lists: FUp with colors for errors
+# "v1.3" [SMB] Lists: FUp
+# "v1.2" [SMB] Lists: BL and IC differences
+# "v1.1" [SMB] code split in 2 parts: dashboard and data quality (dq)
+
+
+rep_date<-Sys.Date()
+rep_time<-Sys.time()
+
+data_max_date<-Sys.Date()#-1 # If not using today's data, that might be incomplete
+
+# Study sample size (n)
+#sample_size=10 # for gauge showing recruitment completion
+
+#load data
+source("dqc_check_report.R")
+
+```
+
+
+<b>General</b>
+=======================================================================
+
+General information
+-------------------------------------
+
+### DQC Report
+
+```{r}
+datatable(dqc_table, caption = 'Pending queries' ,rownames = F)
+```
+
+
+<b>Open Queries Mozambique</b>
+=======================================================================
+```{r}
+datatable(export_open_clean_moz,escape = FALSE, caption = 'Open Queries in Mozambique' ,rownames = F,filter = 'top',
+          options = list(
+            pageLength = 100,
+        scrollX = TRUE,
+        scrollY = "250px"
+      ))
+```
+
+
+<b>Open Queries South Africa</b>
+=======================================================================
+```{r}
+datatable(export_open_clean_su,escape = FALSE, caption = 'Open Queries in South Africa' ,rownames = F,filter = 'top',
+          options = list(
+            pageLength = 100,
+        scrollX = TRUE,
+        scrollY = "250px"
+      ))
+```
+
+<b>Open Queries Uganda</b>
+=======================================================================
+```{r}
+datatable(export_open_clean_ug,escape = FALSE, caption = 'Open Queries in Uganda' ,rownames = F,filter = 'top',
+          options = list(
+            pageLength = 100,
+        scrollX = TRUE,
+        scrollY = "250px"
+      ))
+```
+
+<b>Summary queries</b>
+=======================================================================
+```{r}
+datatable(head(export_open_table,20),escape = FALSE, caption = 'Summary of most used queries open' ,rownames = F,
+          options = list(
+            pageLength = 100,
+        scrollX = TRUE,
+        scrollY = "250px"
+      ))
+```
